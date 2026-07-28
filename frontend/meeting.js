@@ -1,7 +1,7 @@
 // CHANGE THIS AFTER DEPLOYING RENDER
 
 const SOCKET_SERVER_URL =
-    "https://YOUR-RENDER-SERVER.onrender.com";
+    "https://spoken-english-socket.onrender.com";
 
 
 // ==========================================
