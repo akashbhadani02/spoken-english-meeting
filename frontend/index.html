@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Spoken English Live Class
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+
+<body class="home-page">
+
+
+<div class="home-container">
+
+
+    <div class="brand-large">
+
+        <div class="brand-icon">
+            🎤
+        </div>
+
+        <h1>
+            Spoken English
+        </h1>
+
+        <p>
+            Live Speaking Practice Room
+        </p>
+
+    </div>
+
+
+    <div class="join-card">
+
+
+        <h2>
+            Join Live Class
+        </h2>
+
+
+        <label>
+            Your Name
+        </label>
+
+        <input
+            id="name"
+            type="text"
+            placeholder="Enter your name"
+            maxlength="50"
+        >
+
+
+        <label>
+            Meeting Room ID
+        </label>
+
+        <input
+            id="roomId"
+            type="text"
+            placeholder="Example: english-batch-1"
+            maxlength="50"
+        >
+
+
+        <label>
+            Join As
+        </label>
+
+        <select id="role">
+
+            <option value="student">
+                👨‍🎓 Student
+            </option>
+
+            <option value="teacher">
+                👨‍🏫 Teacher
+            </option>
+
+        </select>
+
+
+        <button
+            id="joinBtn"
+            onclick="joinMeeting()"
+        >
+            🚀 Join Live Class
+        </button>
+
+
+        <div class="info-box">
+
+            👥 Maximum 10 students per room
+
+            <br>
+
+            🎤 Camera and microphone required
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+function joinMeeting() {
+
+
+    const name =
+        document
+        .getElementById(
+            "name"
+        )
+        .value
+        .trim();
+
+
+    const roomId =
+        document
+        .getElementById(
+            "roomId"
+        )
+        .value
+        .trim();
+
+
+    const role =
+        document
+        .getElementById(
+            "role"
+        )
+        .value;
+
+
+    if (
+        !name
+    ) {
+
+        alert(
+            "Please enter your name."
+        );
+
+        return;
+
+    }
+
+
+    if (
+        !roomId
+    ) {
+
+        alert(
+            "Please enter Meeting Room ID."
+        );
+
+        return;
+
+    }
+
+
+    localStorage.setItem(
+        "meetingName",
+        name
+    );
+
+
+    localStorage.setItem(
+        "meetingRole",
+        role
+    );
+
+
+    localStorage.setItem(
+        "meetingRoom",
+        roomId
+    );
+
+
+    window.location.href =
+
+        "meeting.html?room=" +
+
+        encodeURIComponent(
+            roomId
+        );
+
+}
+
+
+document
+.getElementById(
+    "name"
+)
+.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (
+            event.key ===
+            "Enter"
+        ) {
+
+            joinMeeting();
+
+        }
+
+    }
+);
+
+
+document
+.getElementById(
+    "roomId"
+)
+.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (
+            event.key ===
+            "Enter"
+        ) {
+
+            joinMeeting();
+
+        }
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>

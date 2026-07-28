@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Spoken English Live Class
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+</head>
+
+
+<body class="meeting-page">
+
+
+<header class="meeting-header">
+
+
+    <div class="header-brand">
+
+        🎤
+
+        <span>
+            Spoken English
+        </span>
+
+    </div>
+
+
+    <div class="room-display">
+
+        Room:
+
+        <strong id="roomName">
+            -
+        </strong>
+
+    </div>
+
+
+    <div class="online-display">
+
+        🟢
+
+        <span id="onlineCount">
+            0
+        </span>
+
+        Online
+
+    </div>
+
+
+</header>
+
+
+<main class="meeting-layout">
+
+
+<section class="video-area">
+
+
+    <div
+        id="videoGrid"
+        class="video-grid"
+    >
+
+
+        <div
+            id="localCard"
+            class="video-card"
+        >
+
+
+            <video
+                id="localVideo"
+                autoplay
+                muted
+                playsinline
+            ></video>
+
+
+            <div class="video-label">
+
+                <span id="localName">
+                    You
+                </span>
+
+                <small id="localRole">
+                    Student
+                </small>
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+    <div class="control-bar">
+
+
+        <button
+            id="micBtn"
+            class="control-btn"
+            onclick="toggleMic()"
+        >
+            🎤
+        </button>
+
+
+        <button
+            id="cameraBtn"
+            class="control-btn"
+            onclick="toggleCamera()"
+        >
+            📹
+        </button>
+
+
+        <button
+            class="control-btn"
+            onclick="toggleScreenShare()"
+        >
+            🖥️
+        </button>
+
+
+        <button
+            class="control-btn"
+            onclick="toggleSidePanel()"
+        >
+            👥
+        </button>
+
+
+        <button
+            class="control-btn"
+            onclick="toggleChat()"
+        >
+            💬
+        </button>
+
+
+        <button
+            id="handBtn"
+            class="control-btn"
+            onclick="raiseHand()"
+        >
+            ✋
+        </button>
+
+
+        <button
+            class="leave-button"
+            onclick="leaveMeeting()"
+        >
+            📞 Leave
+        </button>
+
+
+    </div>
+
+
+</section>
+
+
+<aside
+    id="sidePanel"
+    class="side-panel"
+>
+
+
+    <div class="side-tabs">
+
+
+        <button
+            id="peopleTabBtn"
+            class="side-tab active"
+            onclick="showTab('people')"
+        >
+            👥 People
+        </button>
+
+
+        <button
+            id="chatTabBtn"
+            class="side-tab"
+            onclick="showTab('chat')"
+        >
+            💬 Chat
+        </button>
+
+
+    </div>
+
+
+    <div
+        id="peopleTab"
+        class="side-content"
+    >
+
+
+        <h3>
+            Participants
+        </h3>
+
+
+        <div
+            id="participantsList"
+        ></div>
+
+
+    </div>
+
+
+    <div
+        id="chatTab"
+        class="side-content hidden"
+    >
+
+
+        <div
+            id="chatMessages"
+            class="chat-messages"
+        ></div>
+
+
+        <div class="chat-input">
+
+
+            <input
+                id="chatInput"
+                type="text"
+                placeholder="Write a message..."
+                maxlength="500"
+            >
+
+
+            <button
+                onclick="sendChat()"
+            >
+                ➤
+            </button>
+
+
+        </div>
+
+
+    </div>
+
+
+</aside>
+
+
+</main>
+
+
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+
+<script src="meeting.js"></script>
+
+
+</body>
+
+</html>
