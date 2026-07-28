@@ -32,21 +32,21 @@ const params =
 
 const roomId =
     params
-    .get("room");
+        .get("room");
 
 
 const name =
     localStorage
-    .getItem(
-        "meetingName"
-    );
+        .getItem(
+            "meetingName"
+        );
 
 
 const role =
     localStorage
-    .getItem(
-        "meetingRole"
-    ) ||
+        .getItem(
+            "meetingRole"
+        ) ||
     "student";
 
 
@@ -170,21 +170,24 @@ const remoteVideos =
 // ==========================================
 
 const rtcConfig = {
-
     iceServers: [
-
         {
-            urls:
-                "stun:stun.l.google.com:19302"
-        },
-
-        {
-            urls:
+            urls: [
+                "stun:stun.l.google.com:19302",
                 "stun:stun1.l.google.com:19302"
+            ]
+        },
+        {
+            urls: [
+                "turn:openrelay.metered.ca:80",
+                "turn:openrelay.metered.ca:443",
+                "turn:openrelay.metered.ca:443?transport=tcp"
+            ],
+            username: "openrelayproject",
+            credential: "openrelayproject"
         }
-
-    ]
-
+    ],
+    iceCandidatePoolSize: 10
 };
 
 
@@ -203,7 +206,7 @@ localName.textContent =
 localRole.textContent =
 
     role ===
-    "teacher"
+        "teacher"
 
         ? "Teacher"
 
@@ -226,18 +229,18 @@ async function startMeeting() {
         localStream =
 
             await navigator
-            .mediaDevices
-            .getUserMedia(
+                .mediaDevices
+                .getUserMedia(
 
-                {
-                    video:
-                        true,
+                    {
+                        video:
+                            true,
 
-                    audio:
-                        true
-                }
+                        audio:
+                            true
+                    }
 
-            );
+                );
 
 
         localVideo.srcObject =
@@ -267,7 +270,7 @@ async function startMeeting() {
     }
 
     catch (
-        error
+    error
     ) {
 
 
@@ -292,63 +295,85 @@ async function startMeeting() {
 // EXISTING USERS
 // ==========================================
 
-socket.on(
+socket.on("existing-users", async (users) => {
 
-    "existing-users",
+    console.log("Existing Users :", users);
 
-    (
-        users
-    ) => {
+    for (const user of users) {
 
-
-        users.forEach(
-
-            user => {
-
-
-                createPeerConnection(
-
-                    user.socketId,
-
-                    true
-
-                );
-
-            }
-
+        const peer = createPeerConnection(
+            user.socketId,
+            true
         );
+
+        try {
+
+            const offer = await peer.createOffer({
+
+                offerToReceiveAudio: true,
+                offerToReceiveVideo: true
+
+            });
+
+            await peer.setLocalDescription(offer);
+
+            socket.emit("offer", {
+
+                target: user.socketId,
+
+                offer: offer
+
+            });
+
+        } catch (err) {
+
+            console.error(err);
+
+        }
 
     }
 
-);
-
+});
 
 // ==========================================
 // NEW USER
 // ==========================================
 
-socket.on(
+socket.on("user-joined", async (user) => {
 
-    "user-joined",
+    console.log("User Joined :", user.name);
 
-    (
-        user
-    ) => {
+    const peer = createPeerConnection(
+        user.socketId,
+        true
+    );
 
+    try {
 
-        createPeerConnection(
+        const offer = await peer.createOffer({
 
-            user.socketId,
+            offerToReceiveAudio: true,
+            offerToReceiveVideo: true
 
-            false
+        });
 
-        );
+        await peer.setLocalDescription(offer);
+
+        socket.emit("offer", {
+
+            target: user.socketId,
+
+            offer: offer
+
+        });
+
+    } catch (err) {
+
+        console.error("Offer Error :", err);
 
     }
 
-);
-
-
+});
 // ==========================================
 // CREATE PEER
 // ==========================================
@@ -392,81 +417,60 @@ function createPeerConnection(
 
 
         localStream
-        .getTracks()
-        .forEach(
+            .getTracks()
+            .forEach(
 
-            track => {
-
-
-                peer.addTrack(
-
-                    track,
-
-                    localStream
-
-                );
+                track => {
 
 
-            }
+                    peer.addTrack(
 
-        );
+                        track,
+
+                        localStream
+
+                    );
+
+
+                }
+
+            );
 
     }
 
 
     // Receive remote media
 
-    peer.ontrack =
+    peer.ontrack = (event) => {
 
-        event => {
+        console.log("Remote Stream From :", userId);
 
+        let video = remoteVideos[userId];
 
-            let video =
+        if (!video) {
 
-                remoteVideos[
-                    userId
-                ];
+            video = createRemoteVideo(userId);
 
+            remoteVideos[userId] = video;
 
-            if (
-                !video
-            ) {
+        }
 
+        const stream = event.streams[0];
 
-                video =
+        video.srcObject = stream;
 
-                    createRemoteVideo(
+        video.autoplay = true;
+        video.playsInline = true;
+        video.muted = false;
+        video.controls = false;
+        video.setAttribute("playsinline", true);
+        video.muted = false;
 
-                        userId
-
-                    );
-
-
-                remoteVideos[
-                    userId
-                ] =
-                    video;
-
-
-            }
-
-
-            if (
-
-                video.srcObject !==
-                event.streams[0]
-
-            ) {
-
-
-                video.srcObject =
-
-                    event.streams[0];
-
-
-            }
-
+        video.onloadedmetadata = () => {
+            video.play().catch(console.error);
         };
+
+    };
 
 
     // ICE
@@ -608,7 +612,7 @@ async function makeOffer(
     }
 
     catch (
-        error
+    error
     ) {
 
 
@@ -706,7 +710,7 @@ socket.on(
 
         const peer =
             peers[
-                data.sender
+            data.sender
             ];
 
 
@@ -744,7 +748,7 @@ socket.on(
 
         const peer =
             peers[
-                data.sender
+            data.sender
             ];
 
 
@@ -770,7 +774,7 @@ socket.on(
         }
 
         catch (
-            error
+        error
         ) {
 
 
@@ -903,7 +907,7 @@ function removeRemoteVideo(
 
     if (
         remoteVideos[
-            userId
+        userId
         ]
     ) {
 
@@ -918,7 +922,7 @@ function removeRemoteVideo(
 
     if (
         peers[
-            userId
+        userId
         ]
     ) {
 
@@ -955,24 +959,24 @@ function toggleMic() {
 
 
     localStream
-    .getAudioTracks()
-    .forEach(
+        .getAudioTracks()
+        .forEach(
 
-        track => {
+            track => {
 
-            track.enabled =
-                micEnabled;
+                track.enabled =
+                    micEnabled;
 
-        }
+            }
 
-    );
+        );
 
 
     document
-    .getElementById(
-        "micBtn"
-    )
-    .textContent =
+        .getElementById(
+            "micBtn"
+        )
+        .textContent =
 
         micEnabled
             ? "🎤"
@@ -998,24 +1002,24 @@ function toggleCamera() {
 
 
     localStream
-    .getVideoTracks()
-    .forEach(
+        .getVideoTracks()
+        .forEach(
 
-        track => {
+            track => {
 
-            track.enabled =
-                cameraEnabled;
+                track.enabled =
+                    cameraEnabled;
 
-        }
+            }
 
-    );
+        );
 
 
     document
-    .getElementById(
-        "cameraBtn"
-    )
-    .textContent =
+        .getElementById(
+            "cameraBtn"
+        )
+        .textContent =
 
         cameraEnabled
             ? "📹"
@@ -1042,63 +1046,63 @@ async function toggleScreenShare() {
             screenStream =
 
                 await navigator
-                .mediaDevices
-                .getDisplayMedia(
+                    .mediaDevices
+                    .getDisplayMedia(
 
-                    {
-                        video:
-                            true
-                    }
+                        {
+                            video:
+                                true
+                        }
 
-                );
+                    );
 
 
             const screenTrack =
 
                 screenStream
-                .getVideoTracks()[0];
+                    .getVideoTracks()[0];
 
 
             Object.values(
                 peers
             )
-            .forEach(
+                .forEach(
 
-                peer => {
-
-
-                    const sender =
-
-                        peer
-                        .getSenders()
-                        .find(
-
-                            s =>
-
-                                s.track &&
-                                s.track.kind ===
-                                "video"
-
-                        );
+                    peer => {
 
 
-                    if (
-                        sender
-                    ) {
+                        const sender =
+
+                            peer
+                                .getSenders()
+                                .find(
+
+                                    s =>
+
+                                        s.track &&
+                                        s.track.kind ===
+                                        "video"
+
+                                );
 
 
-                        sender.replaceTrack(
+                        if (
+                            sender
+                        ) {
 
-                            screenTrack
 
-                        );
+                            sender.replaceTrack(
 
+                                screenTrack
+
+                            );
+
+
+                        }
 
                     }
 
-                }
-
-            );
+                );
 
 
             localVideo.srcObject =
@@ -1123,7 +1127,7 @@ async function toggleScreenShare() {
         }
 
         catch (
-            error
+        error
         ) {
 
 
@@ -1163,62 +1167,62 @@ function stopScreenShare() {
     const cameraTrack =
 
         localStream
-        .getVideoTracks()[0];
+            .getVideoTracks()[0];
 
 
     Object.values(
         peers
     )
-    .forEach(
+        .forEach(
 
-        peer => {
-
-
-            const sender =
-
-                peer
-                .getSenders()
-                .find(
-
-                    s =>
-
-                        s.track &&
-                        s.track.kind ===
-                        "video"
-
-                );
+            peer => {
 
 
-            if (
-                sender
-            ) {
+                const sender =
+
+                    peer
+                        .getSenders()
+                        .find(
+
+                            s =>
+
+                                s.track &&
+                                s.track.kind ===
+                                "video"
+
+                        );
 
 
-                sender.replaceTrack(
+                if (
+                    sender
+                ) {
 
-                    cameraTrack
 
-                );
+                    sender.replaceTrack(
 
+                        cameraTrack
+
+                    );
+
+
+                }
 
             }
 
-        }
-
-    );
+        );
 
 
     screenStream
-    .getTracks()
-    .forEach(
+        .getTracks()
+        .forEach(
 
-        track => {
+            track => {
 
-            track.stop();
+                track.stop();
 
-        }
+            }
 
-    );
+        );
 
 
     localVideo.srcObject =
@@ -1241,8 +1245,8 @@ function sendChat() {
     const message =
 
         chatInput
-        .value
-        .trim();
+            .value
+            .trim();
 
 
     if (
@@ -1371,10 +1375,10 @@ function raiseHand() {
 
 
     document
-    .getElementById(
-        "handBtn"
-    )
-    .textContent =
+        .getElementById(
+            "handBtn"
+        )
+        .textContent =
 
         handRaised
             ? "✋✓"
@@ -1471,8 +1475,8 @@ socket.on(
                 avatar.textContent =
 
                     user.name
-                    .charAt(0)
-                    .toUpperCase();
+                        .charAt(0)
+                        .toUpperCase();
 
 
                 const info =
@@ -1521,7 +1525,7 @@ socket.on(
                 userRole.textContent =
 
                     user.role ===
-                    "teacher"
+                        "teacher"
 
                         ? "Teacher"
 
@@ -1737,17 +1741,17 @@ socket.on(
 
 
         localStream
-        .getAudioTracks()
-        .forEach(
+            .getAudioTracks()
+            .forEach(
 
-            track => {
+                track => {
 
-                track.enabled =
-                    false;
+                    track.enabled =
+                        false;
 
-            }
+                }
 
-        );
+            );
 
 
         micEnabled =
@@ -1755,10 +1759,10 @@ socket.on(
 
 
         document
-        .getElementById(
-            "micBtn"
-        )
-        .textContent =
+            .getElementById(
+                "micBtn"
+            )
+            .textContent =
             "🔇";
 
 
@@ -2058,16 +2062,16 @@ function leaveMeeting(
 
 
         localStream
-        .getTracks()
-        .forEach(
+            .getTracks()
+            .forEach(
 
-            track => {
+                track => {
 
-                track.stop();
+                    track.stop();
 
-            }
+                }
 
-        );
+            );
 
 
     }
@@ -2076,15 +2080,15 @@ function leaveMeeting(
     Object.values(
         peers
     )
-    .forEach(
+        .forEach(
 
-        peer => {
+            peer => {
 
-            peer.close();
+                peer.close();
 
-        }
+            }
 
-    );
+        );
 
 
     socket.disconnect();
@@ -2136,16 +2140,16 @@ window.addEventListener(
 
 
             localStream
-            .getTracks()
-            .forEach(
+                .getTracks()
+                .forEach(
 
-                track => {
+                    track => {
 
-                    track.stop();
+                        track.stop();
 
-                }
+                    }
 
-            );
+                );
 
 
         }
